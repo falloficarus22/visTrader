@@ -1,0 +1,100 @@
+# ViT Trading System Configuration
+# =================================
+
+# Data Collection Settings
+data:
+  exchanges:
+    - binance
+    - bybit
+    - okx
+  
+  trading_pairs:
+    - BTC/USDT
+    - ETH/USDT
+  
+  timeframes:
+    primary: 15m
+    additional:
+      - 1h
+      - 4h
+  
+  # Historical data depth (in days)
+  history_days: 2920  # ~8 years
+  
+  # Data storage paths
+  storage:
+    raw_data: data/raw
+    processed_data: data/processed
+    charts: data/charts
+    dataset: data/dataset
+
+# Order Block Detection Settings
+order_blocks:
+  # Minimum move percentage to consider significant
+  min_move_pct: 1.5
+  
+  # ATR multiplier for dynamic threshold
+  atr_multiplier: 2.0
+  atr_period: 14
+  
+  # Volume threshold (relative to average)
+  volume_threshold: 1.2
+  
+  # Lookback periods
+  swing_lookback: 5
+  bos_lookback: 10
+
+# Chart Generation Settings
+charts:
+  resolution:
+    width: 384
+    height: 384
+  
+  # Number of candles to display
+  candle_count: 150
+  
+  # Chart styling
+  style:
+    colorup: "#26a69a"  # Green
+    colordown: "#ef5350"  # Red
+    background: "#131722"  # Dark background
+    volume_alpha: 0.5
+
+# Model Settings
+model:
+  architecture: vit_base_patch16_384
+  num_classes: 3  # NO_TRADE, LONG, SHORT
+  pretrained: true
+  
+  # Training parameters
+  training:
+    batch_size: 32
+    learning_rate: 0.0001
+    epochs: 100
+    early_stopping_patience: 10
+    optimizer: adamw
+    scheduler: cosine
+
+# Backtesting & Labeling
+backtesting:
+  risk_reward_ratio: 2.0
+  stop_loss_buffer: 0.002  # 0.2% beyond order block
+  
+  # Data splits (temporal)
+  train_end: "2022-12-31"
+  validation_end: "2023-06-30"
+  # Test: 2023-07-01 onwards
+
+# Trading & Risk Management
+trading:
+  max_open_positions: 2
+  risk_per_trade: 0.02  # 2%
+  max_drawdown: 0.15  # 15%
+  daily_loss_limit: 0.05  # 5%
+  min_confidence: 0.75
+
+# Logging
+logging:
+  level: INFO
+  file: logs/vistrader.log
+  rotation: 10MB
